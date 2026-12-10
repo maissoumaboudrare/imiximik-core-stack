@@ -42,7 +42,7 @@ const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KE
   auth: { persistSession: false },
 });
 const { data, error } = await db.auth.admin.listUsers();
-assert.equal(Boolean(error), false, "local Auth admin lookup");
+assert.equal(Boolean(error), false, "local Auth admin lookup status " + (error?.status ?? "none"));
 const actor = data.users.find((user) => user.email === email)?.id;
 assert.ok(actor);
 const payload = JSON.stringify({

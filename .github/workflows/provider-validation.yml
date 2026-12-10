@@ -24,8 +24,8 @@ jobs:
         run: |
           set -euo pipefail
           eval "$(supabase status -o env)"
-          export SUPABASE_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
-          export SUPABASE_SECRET_KEY="${SECRET_KEY:-${SERVICE_ROLE_KEY:-}}"
+          export SUPABASE_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="${ANON_KEY:-${PUBLISHABLE_KEY:-}}"
+          export SUPABASE_SECRET_KEY="${SERVICE_ROLE_KEY:-${SECRET_KEY:-}}"
           export APP_ORIGIN=http://localhost:3000 HOSTNAME=127.0.0.1
           export STRIPE_WEBHOOK_SECRET=local_webhook_fixture OPENAI_API_KEY=local_model_fixture OPENAI_MODEL=fixture
           export ENABLE_LIVE_STRIPE=false
