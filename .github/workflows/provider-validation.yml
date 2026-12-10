@@ -1,0 +1,40 @@
+name: Isolated provider validation
+on:
+  push:
+    branches: [test/provider-validation]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: 2.45.5
+      - run: supabase start > /tmp/fixture-supabase.log
+      - run: npm ci --ignore-scripts && npm run build
+      - name: Test local Mailpit, signed Stripe event and simulated OpenAI response
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          export SUPABASE_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
+          export SUPABASE_SECRET_KEY="${SECRET_KEY:-${SERVICE_ROLE_KEY:-}}"
+          export APP_ORIGIN=http://localhost:3000 HOSTNAME=127.0.0.1
+          export STRIPE_WEBHOOK_SECRET=local_webhook_fixture OPENAI_API_KEY=local_model_fixture OPENAI_MODEL=fixture
+          export ENABLE_LIVE_STRIPE=false
+          export NODE_OPTIONS="--import=$PWD/tests/model-fixture.mjs"
+          npm start &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3000/ >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          node tests/provider-validation.mjs
