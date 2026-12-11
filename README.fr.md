@@ -15,3 +15,5 @@ Exécuter `npm test`, `npm run typecheck` et `npm run build`. Installer Chromium
 ## Démarrer un nouveau produit
 
 Créer un dépôt dédié depuis ce modèle, noter le commit amont, puis affecter des environnements fournisseur séparés à chaque produit. La [procédure de mise à jour](docs/updates.md) couvre les migrations et le transfert des correctifs. Consulter aussi la [feuille de route](docs/roadmap.md) et les [crédits](docs/attribution.md).
+
+Utiliser la [checklist Portfolio Ready V1.0](docs/portfolio-ready.md) dès le démarrage du produit et la relire avant sa présentation dans le portfolio. Elle complète le socle technique.

@@ -40,3 +40,5 @@ Run SQL tests against a freshly migrated **local** Supabase database with `PGHOS
 ## Start a product
 
 Create a separate GitHub repository from this template or clone into a new workspace and point it at its own empty repository. Record the upstream commit and give the product independent provider environments and Stripe metadata scope. See [updating derived products](docs/updates.md), [roadmap](docs/roadmap.md) and [attribution](docs/attribution.md).
+
+Use the [Portfolio Ready V1.0 checklist](docs/portfolio-ready.md) when planning the product and reviewing it for the portfolio. It complements the technical baseline.
