@@ -1,44 +1,35 @@
 # IMIXIMIK Core Stack
 
-An MIT-licensed SaaS starter for IMIXIMIK products. Next.js and TypeScript provide the application, PostgreSQL and Supabase provide the data and identity layers, and Vercel is the default hosting target.
+An MIT-licensed SaaS starter and operating checklist. The runnable example uses Node.js, TypeScript, PostgreSQL, Drizzle and Zod. Docker Compose and Caddy provide the reference deployment on a Linux VPS.
 
-[Français](README.fr.md) · [Codex setup prompt](docs/codex-setup.md) · [Threat model](docs/threat-model.md) · [Deployment](docs/deployment.md)
+[Français](README.fr.md) · [Codex setup prompt](docs/codex-setup.md) · [VPS deployment](docs/deployment.md) · [Threat model](docs/threat-model.md)
 
 ## Run locally
 
 Use Node.js 24 and npm.
 
 ```sh
-git clone https://github.com/maissoumaboudrare/imiximik-core-stack.git
-cd imiximik-core-stack
 npm ci --ignore-scripts
-cp .env.example .env.local
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The welcome page runs without provider credentials. Follow [local Supabase setup](docs/deployment.md#local-supabase) to try sign-in emails, user status, administration and consent.
+Open [localhost:3000](http://localhost:3000). The welcome page runs without a database. Configure PostgreSQL and SMTP to try email-code sign-in, account status, admin access and consent. Stripe and AI can be enabled per product. See [local setup and production configuration](docs/deployment.md).
 
 | Module | Entry point |
 | --- | --- |
 | UI tokens, forms and focus styles | `app/style.css`, `app/page.tsx` |
-| Email codes and session cookies | `app/login`, `app/auth`, `lib/supabase.ts` |
-| Account status and admin RBAC | `/account`, `/admin`, SQL RPCs |
-| Analytics | `/api/analytics`, authenticated opt-in and explicit visit recording |
-| Checkout and payment | `/api/checkout`, `/api/stripe`, one-time payment entitlement |
-| AI text generation | `POST /api/ai`, JSON `{"prompt":"…"}`, authenticated session and quotas |
+| Email codes and session cookies | `app/login`, `app/auth`, `lib/auth.ts` |
+| PostgreSQL and authorization | `lib/db.ts`, `db/migrations` |
+| Account status and admin RBAC | `/account`, `/admin` |
+| Analytics | `/api/analytics`, authenticated opt-in |
+| Checkout and payment | `/api/checkout`, `/api/stripe` |
+| AI text generation | `POST /api/ai`, authenticated session and quotas |
+| VPS operations | `compose.yml`, `ops/` |
 
-```sh
-npm test
-npm run typecheck
-npm run build
-npx --no-install playwright install chromium
-npm run test:e2e
-```
-
-Run SQL tests against a freshly migrated **local** Supabase database with `PGHOST=127.0.0.1 PGPORT=54322 PGUSER=postgres PGDATABASE=postgres npm run test:db`. Use the local password reported by the CLI. See [Contributing](CONTRIBUTING.md) for the isolated PostgreSQL fixture.
+Run `npm test`, `npm run typecheck`, `npm run build` and `npm run test:e2e` after installing Chromium with `npx --no-install playwright install chromium`. CI starts the containers, checks database privileges, validates SMTP login and restores a test snapshot.
 
 ## Start a product
 
-Create a separate GitHub repository from this template or clone into a new workspace and point it at its own empty repository. Record the upstream commit and give the product independent provider environments and Stripe metadata scope. See [updating derived products](docs/updates.md), [roadmap](docs/roadmap.md) and [attribution](docs/attribution.md).
+For an existing product, record its chosen runtime, framework, persistence and host before applying the checklist. For a new product, use this repository as a template if its example fits. TypeScript with Hono or Next.js, Python and Rust are all valid choices. An application without persistent data can omit the database and the modules that need it. Follow the [update procedure](docs/updates.md) and see the [roadmap](docs/roadmap.md) and [attribution](docs/attribution.md).
 
 Use the [Portfolio Ready V1.0 checklist](docs/portfolio-ready.md) when planning the product and reviewing it for the portfolio. It complements the technical baseline.

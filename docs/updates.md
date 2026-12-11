@@ -1,11 +1,11 @@
 # Updating derived products
 
-1. Record the initial upstream commit in the product repository. Add the public repository as a read-only upstream reference and fetch the reviewed target commit:
-   ```sh
-   git remote add imiximik-upstream https://github.com/maissoumaboudrare/imiximik-core-stack.git
-   git fetch imiximik-upstream main
-   git log --oneline <recorded-commit>..imiximik-upstream/main
-   ```
-2. Open a product update branch. Review migration order, upstream advisories and environment changes. Cherry-pick relevant commits or port the change manually if histories diverged. Keep provider metadata, credentials and product policies local to the product.
-3. Preserve applied SQL migrations. Back up the target environment and test forward migrations against isolated preview data. Use compatible expand-and-contract changes. For a database reversal, prefer a tested forward repair or the product's recovery procedure.
-4. Regenerate the lockfile only when dependencies change. Run the core checks and product regressions. Review backups, environment isolation and rollback before any release, then record the new reviewed upstream commit in the product.
+For an existing product, apply the checklist with its existing stack. For a product based on this template, record its upstream starter commit and review subsequent changes in a product branch. Port or cherry-pick only relevant commits. Preserve provider credentials, product policy and migration history. Run product regressions and keep migration changes compatible with the previous application image.
+
+The VPS update job fetches the configured origin's protected `main` and automatically deploys the exact reviewed descendant commit in `/etc/imiximik/approved-release`. Write this file only after CI passes. A protected release pipeline may update the file. Restrict its permissions to your authorized release process and provide a read-only Git deploy key if the product is private.
+
+Each update takes an off-host backup before touching the deployment. Then it builds the new image, applies pending migrations and waits for readiness. When a step fails, the previous app image is restarted. Applied migrations stay in place, so changes need to support both application versions. Treat database major-version upgrades, destructive migrations and incompatible schema changes as planned maintenance. Dependabot opens dependency and GitHub Actions updates for review. The operating system's own security updates run separately.
+
+## Moving from the 0.1 reference application
+
+The 0.2 reference begins a native PostgreSQL schema. Any product using the previous identity and RPC implementation needs a planned export and import for users, settings and payment entitlements. User IDs must be mapped consistently and sessions reissued. Test the data transfer against a disposable database before a cutover. The updater does not perform that migration or overwrite the old system.

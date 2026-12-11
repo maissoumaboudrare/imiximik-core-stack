@@ -1,6 +1,6 @@
 import { stripe } from "@/lib/billing";
 import { api, RequestError, requireOrigin } from "@/lib/http";
-import { identity } from "@/lib/supabase";
+import { identity } from "@/lib/auth";
 
 export const POST = api(async (request) => {
   requireOrigin(request, process.env.APP_ORIGIN);

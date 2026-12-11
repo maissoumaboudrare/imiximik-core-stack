@@ -41,11 +41,41 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          version: 2.45.5
-      - run: supabase start
-      - run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/security.sql
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Configure disposable local services
+        run: |
+          {
+            echo 'APP_ORIGIN=http://localhost'
+            echo 'POSTGRES_PASSWORD=postgres_fixture'
+            echo 'DB_APP_PASSWORD=app_fixture'
+            echo 'OTP_SECRET=fixture-only-not-a-real-credential-2026'
+          } > .env
+      - run: docker compose config --quiet
+      - run: docker compose run --rm --no-deps --entrypoint caddy proxy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - run: docker compose up -d --wait app
+      - run: docker compose exec -T db psql -U postgres -d imiximik -v ON_ERROR_STOP=1 < db/tests/security.sql
+      - name: Exercise real SMTP and application role against PostgreSQL
+        run: |
+          printf '%s\n' 'services: { db: { ports: ["127.0.0.1:55439:5432"] } }' > "$RUNNER_TEMP/compose-test.yml"
+          docker compose -f compose.yml -f "$RUNNER_TEMP/compose-test.yml" up -d --wait db
+          npm ci --ignore-scripts && npm run build
+          DATABASE_URL=postgresql://imiximik_app:app_fixture@127.0.0.1:55439/imiximik node tests/auth-integration.mjs
+      - name: Exercise database recovery from a Restic snapshot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends restic
+          export RESTIC_REPOSITORY="$RUNNER_TEMP/restic-fixture"
+          export RESTIC_PASSWORD=restore_fixture
+          restic init
+          mkdir -p "$RUNNER_TEMP/fixture"
+          docker compose exec -T db pg_dump -U postgres -d imiximik -Fc > "$RUNNER_TEMP/fixture/imiximik.dump"
+          (cd "$RUNNER_TEMP/fixture" && restic backup --tag imiximik-postgres imiximik.dump)
+          ./ops/restore-check.sh
+      - if: always()
+        run: docker compose down --volumes
   sast:
     runs-on: ubuntu-latest
     timeout-minutes: 20

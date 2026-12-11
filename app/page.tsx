@@ -1,4 +1,4 @@
-import { authConfigured } from "@/lib/supabase";
+import { authConfigured } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +35,6 @@ export default function Home() {
         </form>
       </section>
       {process.env.STRIPE_PRICE_ID && <form action="/api/checkout" method="post"><button>Open checkout</button></form>}
-    </> : <p>Local preview. Configure Supabase to enable account features.</p>}
+    </> : <p>Local preview. Configure PostgreSQL and SMTP to enable account features.</p>}
   </main>;
 }

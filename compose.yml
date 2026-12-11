@@ -1,0 +1,86 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: imiximik
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a database owner password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "imiximik"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  setup:
+    image: postgres:17-bookworm
+    entrypoint: ["/bin/sh", "/repo/ops/migrate.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: imiximik
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set a database owner password}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set an application role password}
+    volumes:
+      - ./db:/repo/db:ro
+      - ./ops/migrate.sh:/repo/ops/migrate.sh:ro
+    networks: [database]
+    depends_on:
+      db:
+        condition: service_healthy
+  app:
+    build: .
+    image: imiximik-app:${APP_RELEASE:-local}
+    restart: unless-stopped
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:?Set the public origin}
+      PGHOST: db
+      PGUSER: imiximik_app
+      PGDATABASE: imiximik
+      PGPASSWORD: ${DB_APP_PASSWORD:?Set an application role password}
+      OTP_SECRET: ${OTP_SECRET:?Set a random OTP secret}
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_ID: ${STRIPE_PRICE_ID:-}
+      ENABLE_LIVE_STRIPE: ${ENABLE_LIVE_STRIPE:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+    expose: ["3000"]
+    networks: [database, edge]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:?Set the public origin}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [edge]
+    depends_on:
+      app:
+        condition: service_healthy
+networks:
+  database:
+    internal: true
+  edge:
+volumes:
+  pgdata:
+  caddydata:
+  caddyconfig:
