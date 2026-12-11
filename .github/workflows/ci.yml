@@ -59,7 +59,14 @@ jobs:
       - run: docker compose exec -T db psql -U postgres -d imiximik -v ON_ERROR_STOP=1 < db/tests/security.sql
       - name: Exercise real SMTP and application role against PostgreSQL
         run: |
-          printf '%s\n' 'services: { db: { ports: ["127.0.0.1:55439:5432"] } }' > "$RUNNER_TEMP/compose-test.yml"
+          cat > "$RUNNER_TEMP/compose-test.yml" <<'YAML'
+          services:
+            db:
+              ports: ["127.0.0.1:55439:5432"]
+              networks: [database, fixture]
+          networks:
+            fixture:
+          YAML
           docker compose -f compose.yml -f "$RUNNER_TEMP/compose-test.yml" up -d --wait db
           npm ci --ignore-scripts && npm run build
           DATABASE_URL=postgresql://imiximik_app:app_fixture@127.0.0.1:55439/imiximik node tests/auth-integration.mjs
@@ -74,6 +81,13 @@ jobs:
           docker compose exec -T db pg_dump -U postgres -d imiximik -Fc > "$RUNNER_TEMP/fixture/imiximik.dump"
           (cd "$RUNNER_TEMP/fixture" && restic backup --tag imiximik-postgres imiximik.dump)
           ./ops/restore-check.sh
+          export COMPOSE_PROJECT_NAME=imiximik-recovery-fixture
+          trap 'docker compose down --volumes' EXIT
+          docker compose up -d --wait db
+          snapshot="$(restic snapshots --tag imiximik-postgres --json | jq -r '.[-1].id')"
+          ./ops/restore-new.sh "$snapshot"
+          docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -At -U postgres -d imiximik \
+            -c "select email from core.users where email = 'integration@example.test'" | grep -Fx integration@example.test
       - if: always()
         run: docker compose down --volumes
   sast:
