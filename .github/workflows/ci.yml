@@ -38,6 +38,11 @@ jobs:
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Use the public Docker Official Images mirror on ephemeral runners.
+    env:
+      CADDY_IMAGE: mirror.gcr.io/library/caddy:2-alpine
+      POSTGRES_IMAGE: mirror.gcr.io/library/postgres:17-bookworm
+      NODE_IMAGE: mirror.gcr.io/library/node:24-bookworm-slim
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

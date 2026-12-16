@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17-bookworm
+    image: ${POSTGRES_IMAGE:-postgres:17-bookworm}
     restart: unless-stopped
     environment:
       POSTGRES_DB: imiximik
@@ -14,7 +14,7 @@ services:
       timeout: 3s
       retries: 20
   setup:
-    image: postgres:17-bookworm
+    image: ${POSTGRES_IMAGE:-postgres:17-bookworm}
     entrypoint: ["/bin/sh", "/repo/ops/migrate.sh"]
     environment:
       PGHOST: db
@@ -30,7 +30,10 @@ services:
       db:
         condition: service_healthy
   app:
-    build: .
+    build:
+      context: .
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-bookworm-slim}
     image: imiximik-app:${APP_RELEASE:-local}
     restart: unless-stopped
     environment:
@@ -65,7 +68,7 @@ services:
       timeout: 5s
       retries: 6
   proxy:
-    image: caddy:2-alpine
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
     restart: unless-stopped
     environment:
       APP_ORIGIN: ${APP_ORIGIN:?Set the public origin}

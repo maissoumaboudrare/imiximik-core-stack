@@ -11,7 +11,7 @@ cleanup() {
 }
 trap cleanup EXIT
 restic dump --tag imiximik-postgres "$snapshot" /imiximik.dump > "$scratch/imiximik.dump"
-container=$(docker run --detach --network none --env POSTGRES_HOST_AUTH_METHOD=trust postgres:17-bookworm)
+container=$(docker run --detach --network none --env POSTGRES_HOST_AUTH_METHOD=trust "${POSTGRES_IMAGE:-postgres:17-bookworm}")
 for attempt in {1..30}; do
   if docker exec "$container" pg_isready -h 127.0.0.1 -U postgres >/dev/null; then break; fi
   sleep 1
