@@ -1,12 +1,22 @@
 import { authConfigured } from "@/lib/auth";
+import { metadataFor, structuredData } from "@/lib/seo";
+import { homePage } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
+export function generateMetadata() {
+  return metadataFor(homePage);
+}
+
 export default function Home() {
   const configured = authConfigured();
+  const jsonLd = structuredData(homePage);
   return <main id="main">
-    <h1>IMIXIMIK Core Stack</h1>
-    <p>A reusable foundation for IMIXIMIK products.</p>
+    {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{
+      __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+    }} />}
+    <h1>{homePage.seo.title}</h1>
+    <p>{homePage.seo.description}</p>
     {configured ? <>
       <section aria-labelledby="access">
         <h2 id="access">Account access</h2>

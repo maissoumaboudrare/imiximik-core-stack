@@ -2,7 +2,7 @@
 
 Socle SaaS réutilisable sous licence MIT. L’exemple exécutable utilise Node.js, TypeScript, PostgreSQL, Drizzle et Zod. Le profil de déploiement utilise Docker Compose et Caddy sur un VPS Linux.
 
-[English](README.md) · [Prompt Codex](docs/codex-setup.md) · [Déploiement VPS](docs/deployment.md) · [Modèle de menaces](docs/threat-model.md)
+[English](README.md) · [Prompt Codex](docs/codex-setup.md) · [Déploiement VPS](docs/deployment.md) · [Modèle de menaces](docs/threat-model.md) · [SEO technique](docs/seo.md)
 
 ## Démarrer en local
 

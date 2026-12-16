@@ -2,7 +2,7 @@
 
 An MIT-licensed SaaS starter and operating checklist. The runnable example uses Node.js, TypeScript, PostgreSQL, Drizzle and Zod. Docker Compose and Caddy provide the reference deployment on a Linux VPS.
 
-[Français](README.fr.md) · [Codex setup prompt](docs/codex-setup.md) · [VPS deployment](docs/deployment.md) · [Threat model](docs/threat-model.md)
+[Français](README.fr.md) · [Codex setup prompt](docs/codex-setup.md) · [VPS deployment](docs/deployment.md) · [Threat model](docs/threat-model.md) · [Technical SEO](docs/seo.md)
 
 ## Run locally
 

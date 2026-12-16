@@ -59,6 +59,11 @@ try {
     ready = await fetch(origin + "/api/health").then((response) => response.ok).catch(() => false);
   }
   assert.ok(ready, "app reaches PostgreSQL with the runtime role");
+  for (const route of ["/account", "/admin"]) {
+    const anonymous = await fetch(origin + route);
+    assert.equal(anonymous.status, 401);
+    assert.equal(anonymous.headers.get("x-robots-tag"), "noindex, nofollow");
+  }
   const email = "integration@example.test";
   assert.equal((await post("/login", { email })).status, 202);
   const token = message.match(/sign-in code is (\d{6})/)?.[1];

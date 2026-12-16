@@ -6,4 +6,6 @@ Keep credentials server-side. Verify identity and authorization at protected ent
 
 Before an infrastructure change, verify the HTTPS edge, network isolation, ownership, off-host backups, restore drill and update/rollback path. Use synthetic data for tests. Deploying or changing a real environment requires authorization.
 
+For public pages, follow docs/seo.md and run the SEO checks before deployment.
+
 Run the relevant checks in the README and report gaps. Update the threat model whenever a trust boundary changes.

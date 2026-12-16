@@ -39,6 +39,8 @@ services:
       PGUSER: imiximik_app
       PGDATABASE: imiximik
       PGPASSWORD: ${DB_APP_PASSWORD:?Set an application role password}
+      SEO_ORIGIN: ${SEO_ORIGIN:-}
+      SEO_INDEXING: ${SEO_INDEXING:-false}
       OTP_SECRET: ${OTP_SECRET:?Set a random OTP secret}
       SMTP_URL: ${SMTP_URL:-}
       SMTP_FROM: ${SMTP_FROM:-}
