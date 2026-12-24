@@ -34,7 +34,7 @@
     "@types/node": "24.19.5",
     "@types/nodemailer": "8.0.2",
     "@types/pg": "8.23.1",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "typescript": "7.0.2"
   }
